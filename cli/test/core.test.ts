@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { badgeSvg } from '../src/badge.ts';
 import type { Attestation } from '../src/chain.ts';
+import { isMultiArchManifest } from '../src/docker.ts';
 import { dockerRunArgs, producerMeta, recipeFromMeta } from '../src/sep58.ts';
 import { summarize } from '../src/status.ts';
 import { decodeMetaStream, encodeMetaStream, readContractMeta, wasmWithMeta } from '../src/wasm-meta.ts';
@@ -73,4 +74,10 @@ test('badge renders state text and escapes label', () => {
   const svg = badgeSvg('mismatch', '<x>');
   assert.match(svg, /source mismatch/);
   assert.match(svg, /&#60;x&#62;/);
+});
+
+test('multi-arch index is detected, single-arch manifest is not', () => {
+  assert.equal(isMultiArchManifest(JSON.stringify({ mediaType: 'application/vnd.oci.image.index.v1+json', manifests: [] })), true);
+  assert.equal(isMultiArchManifest(JSON.stringify({ mediaType: 'application/vnd.docker.distribution.manifest.list.v2+json' })), true);
+  assert.equal(isMultiArchManifest(JSON.stringify({ mediaType: 'application/vnd.oci.image.manifest.v1+json', layers: [] })), false);
 });

@@ -29,3 +29,4 @@ uses [Semantic Versioning](https://semver.org/).
 - **Scripts:** `scripts/deploy-testnet.sh` and `.env.example`.
 - **CI:** GitHub Actions running `cargo test` and the CLI typecheck and tests.
 - **Docs:** README, AGENTS.md, PLAN.md and HACKATHON.md (hackathon brief and gap analysis).
+- **CLI:** `build` rejects multi-arch image digests (SEP-58 needs a single-arch image).

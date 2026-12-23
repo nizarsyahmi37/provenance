@@ -52,3 +52,21 @@ export function builtWasms(sourceDir: string): { file: string; sha256: string }[
   }
   return files.map((f) => ({ file: join(out, f), sha256: sha256Hex(readFileSync(join(out, f))) }));
 }
+
+/** True if a raw manifest (from `docker buildx imagetools inspect --raw`) is a multi-arch index. */
+export function isMultiArchManifest(raw: string): boolean {
+  const m = JSON.parse(raw) as { mediaType?: string; manifests?: unknown[] };
+  if (m.mediaType) return /image\.index|manifest\.list/.test(m.mediaType);
+  return Array.isArray(m.manifests);
+}
+
+/** SEP-58: bldimg must name one platform's image, not a multi-arch index. */
+export function assertSingleArch(image: string): void {
+  const raw = run('docker', ['buildx', 'imagetools', 'inspect', '--raw', image], { quiet: true });
+  if (isMultiArchManifest(raw)) {
+    throw new Error(
+      `${image} is a multi-arch index; SEP-58 needs a single-arch digest.\n` +
+        `Run: docker buildx imagetools inspect ${image.split('@')[0]} and use the linux/amd64 digest.`,
+    );
+  }
+}

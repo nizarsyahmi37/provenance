@@ -10,7 +10,7 @@ import { spawnSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, readFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import type { Config } from './config.ts';
-import { builtWasms, extractArchive, resolveToolchain, run } from './docker.ts';
+import { assertSingleArch, builtWasms, extractArchive, resolveToolchain, run } from './docker.ts';
 import { BLDIMG_RE, dockerRunArgs, producerMeta, type Recipe } from './sep58.ts';
 import { sha256Hex } from './wasm-meta.ts';
 
@@ -27,6 +27,7 @@ export function buildVerifiable(cfg: Config, o: BuildOptions) {
   if (!BLDIMG_RE.test(o.image)) {
     throw new Error(`--image must be registry-qualified and digest-pinned, e.g. docker.io/stellar/stellar-cli@sha256:<64 hex>`);
   }
+  assertSingleArch(o.image);
   const repo = run('git', ['rev-parse', '--show-toplevel'], { quiet: true }).trim();
   if (!o.allowDirty && run('git', ['status', '--porcelain'], { cwd: repo, quiet: true }).trim()) {
     throw new Error('working tree is dirty; commit first (the archive is made from HEAD) or pass --allow-dirty');

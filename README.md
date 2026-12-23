@@ -36,9 +36,9 @@ Kept honest, as the hackathon asks.
 | AttestationRegistry contract | ✅ implemented, 7 unit tests passing · ⏳ not yet deployed to testnet |
 | SEP-58 metadata reader / recipe validator | ✅ implemented + tested |
 | `inspect`, `status`, `serve` (API, badge, page) | ✅ implemented · ⏳ needs a deployed registry for live data |
-| `build` / `verify` (Docker rebuild) | ✅ implemented · ⏳ **not yet run end-to-end**; reproducibility spike pending |
+| `build` / `verify` (Docker rebuild) | ✅ run end-to-end locally (see [Reproducibility](#reproducibility)) · ⏳ not yet against a deployed contract |
 | Testnet contract IDs / tx hashes | ⏳ to be added below |
-| Tampered-contract demo | ⏳ planned (see [PLAN.md](PLAN.md)) |
+| Tampered-contract demo | ✅ local: one flipped byte gives `MISMATCH` · ⏳ on-chain demo planned |
 | Stellar Registry name lookup, GitHub Action | 🧪 stretch |
 
 See [PLAN.md](PLAN.md) for the day-by-day plan and risks.
@@ -73,6 +73,20 @@ linux/amd64 image is:
 ```
 docker.io/stellar/stellar-cli@sha256:889575d3764d55e3301bef4eefefe073105e8585eddad313027cb92074ec37bb
 ```
+
+### Reproducibility
+Spike run on Dec 23, 2026 (Apple Silicon host, `--platform linux/amd64`, image above,
+toolchain `1.100.1`), building `examples/hello` from one commit:
+
+| Check | Result |
+|---|---|
+| Source archive, build 1 and 2 | same `2223c13a…38ff` |
+| `hello.wasm`, build 1 and 2 | same `84834d4f7d4991e7767273d1b44ae899a9b2cdf7f1cd7727a80922fd68cf55aa` |
+| `verify` honest wasm | `VERIFIED` (exit 0) |
+| `verify` wasm with one code byte flipped | `MISMATCH` (exit 2) |
+| `verify` with a different source archive | rejected: `source_sha256` mismatch (exit 1) |
+
+Each build took 4 to 10 minutes under amd64 emulation.
 
 ### 4. Build verifiably, deploy, verify, attest
 ```bash

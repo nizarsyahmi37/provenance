@@ -99,7 +99,7 @@ CLI and API resolve contract ID → current WASM hash through RPC.
 
 | Day | Goal | Done when |
 |---|---|---|
-| **Dec 23** | Scaffold ✅ · install `stellar` CLI 30.0.1 + `wasm32v1-none` · pin `stellar/stellar-cli` image digest · **reproducibility spike**: `provenance build` twice gives the same hash | Two identical hashes recorded in README |
+| **Dec 23** | Scaffold ✅ · `stellar` CLI + `wasm32v1-none` ✅ · pin single-arch `stellar/stellar-cli` digest ✅ · **reproducibility spike** ✅ (identical hashes, tamper gives `MISMATCH`) | Two identical hashes recorded in README ✅ |
 | **Dec 24** | Registry contract tests green → build verifiably → deploy to testnet → `PROVENANCE_REGISTRY_ID` set | Contract ID + deploy tx hash in README |
 | **Dec 25** | `provenance verify` end-to-end against the deployed registry (dogfood) and `examples/hello`, then `--attest` | Attest tx hash in README |
 | **Dec 26** | **Tampered demo**: deploy a `hello` built from a modified tree but with the *original* meta → `Mismatch` attested. `serve`: page + badge | Both verdicts visible on the page |

@@ -30,3 +30,7 @@ uses [Semantic Versioning](https://semver.org/).
 - **CI:** GitHub Actions running `cargo test` and the CLI typecheck and tests.
 - **Docs:** README, AGENTS.md, PLAN.md and HACKATHON.md (hackathon brief and gap analysis).
 - **CLI:** `build` rejects multi-arch image digests (SEP-58 needs a single-arch image).
+
+### Fixed
+
+- **README:** image pinning steps now give the single-arch linux/amd64 digest instead of the multi-arch index.

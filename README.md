@@ -65,9 +65,13 @@ npm --prefix cli run provenance -- inspect <CONTRACT_ID>
 ### Pin the build image
 SEP-58 needs a **registry-qualified, single-arch, digest-pinned** image:
 ```bash
-docker pull --platform linux/amd64 docker.io/stellar/stellar-cli:30.0.1
-docker inspect --format '{{index .RepoDigests 0}}' docker.io/stellar/stellar-cli:30.0.1
-# → put docker.io/stellar/stellar-cli@sha256:… in PROVENANCE_IMAGE
+docker buildx imagetools inspect docker.io/stellar/stellar-cli:30.0.1
+# use the digest listed under "Platform: linux/amd64", not the top-level index digest
+```
+The tag's top-level digest is a multi-arch *index* and is rejected by `build`. For 30.0.1 the
+linux/amd64 image is:
+```
+docker.io/stellar/stellar-cli@sha256:889575d3764d55e3301bef4eefefe073105e8585eddad313027cb92074ec37bb
 ```
 
 ### 4. Build verifiably, deploy, verify, attest

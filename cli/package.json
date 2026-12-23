@@ -1,0 +1,27 @@
+{
+  "name": "provenance-cli",
+  "version": "0.1.0",
+  "description": "Provenance: verify Soroban contracts against their source (SEP-58) and publish attestations on Stellar",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.18"
+  },
+  "bin": {
+    "provenance": "./bin/provenance.js"
+  },
+  "scripts": {
+    "provenance": "node src/index.ts",
+    "serve": "node src/index.ts serve",
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@stellar/stellar-sdk": "17.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2"
+  }
+}

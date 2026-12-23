@@ -31,6 +31,7 @@ uses [Semantic Versioning](https://semver.org/).
 - **Docs:** README, AGENTS.md, PLAN.md and HACKATHON.md (hackathon brief and gap analysis).
 - **CLI:** `build` rejects multi-arch image digests (SEP-58 needs a single-arch image).
 - **Docs:** reproducibility results: identical hashes from two builds, and tampered wasm detected.
+- **Scripts:** `scripts/tampered-demo.ts` builds an honest and a tampered `hello` that claim the same source.
 
 ### Fixed
 

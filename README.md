@@ -33,12 +33,12 @@ Kept honest, as the hackathon asks.
 
 | Piece | State |
 |---|---|
-| AttestationRegistry contract | ✅ implemented, 7 unit tests passing · ⏳ not yet deployed to testnet |
+| AttestationRegistry contract | ✅ implemented, 7 unit tests passing · ✅ deployed to testnet |
 | SEP-58 metadata reader / recipe validator | ✅ implemented + tested |
-| `inspect`, `status`, `serve` (API, badge, page) | ✅ implemented · ⏳ needs a deployed registry for live data |
-| `build` / `verify` (Docker rebuild) | ✅ run end-to-end locally (see [Reproducibility](#reproducibility)) · ⏳ not yet against a deployed contract |
-| Testnet contract IDs / tx hashes | ⏳ to be added below |
-| Tampered-contract demo | ✅ local: one flipped byte gives `MISMATCH` · ⏳ on-chain demo planned |
+| `inspect`, `status`, `serve` (API, badge, page) | ✅ all run against the testnet registry (verified, mismatch and unknown contracts) |
+| `build` / `verify` (Docker rebuild) | ✅ run end-to-end (see [Reproducibility](#reproducibility)), including against the deployed registry |
+| Testnet contract IDs / tx hashes | ✅ registry deployed and verified itself (see [Deployments](#deployments-testnet)) |
+| Tampered-contract demo | ✅ on testnet: honest `hello` verified, tampered `hello` mismatch (see [demo](#tampered-contract-demo)) |
 | Stellar Registry name lookup, GitHub Action | 🧪 stretch |
 
 See [PLAN.md](PLAN.md) for the day-by-day plan and risks.
@@ -116,12 +116,38 @@ Badge for a README:
 
 ## Deployments (testnet)
 
+Live look-up page: **https://provenance-pi-one.vercel.app** (try the honest and tampered
+`hello` contracts from the page).
+
 | What | Value |
 |---|---|
-| AttestationRegistry | _TBD_ |
-| Deploy tx | _TBD_ |
-| Attest tx (Verified, registry dogfood) | _TBD_ |
-| Attest tx (Mismatch, tampered `hello`) | _TBD_ |
+| AttestationRegistry | [`CAHD4HIB7G5ETS2KCECCPQTRD5446KCCICL7LQNLG7IOXF6IPFV7TBS5`](https://stellar.expert/explorer/testnet/contract/CAHD4HIB7G5ETS2KCECCPQTRD5446KCCICL7LQNLG7IOXF6IPFV7TBS5) |
+| WASM hash | `07351dfa430e0a8566a70adc0187a562aea639b1eecb7a7a752dab322db795f9` (built with `provenance build` from commit `5239f27`) |
+| Upload tx | [`7690e5b8…f17d`](https://stellar.expert/explorer/testnet/tx/7690e5b86901d56a909943497b7811ebb13be413be7353442eb3773d741ef17d) |
+| Deploy tx | [`5c238e60…efd6`](https://stellar.expert/explorer/testnet/tx/5c238e60d420e34ee60e6df910003954c0c9e53614caad9ed718bc59cc0befd6) |
+| Attest tx (Verified, registry dogfood) | [`b236aab5…e278`](https://stellar.expert/explorer/testnet/tx/b236aab54c93c34e64a217817f8a9e1e4e355cbcfe6000c6d67ebe797867e278) by verifier `GDMPWWPQ…QIXH` |
+| `hello` honest | [`CBF4GGW7…CWH2`](https://stellar.expert/explorer/testnet/contract/CBF4GGW7NA24E2WAABOFIN2DWELL7DBUITYBTP52MXLCMAFBWKFHCWH2) · wasm `7c3a6818…e001` · `greeting()` returns `Hello` |
+| `hello` tampered | [`CCMPBVT3…Z3AM`](https://stellar.expert/explorer/testnet/contract/CCMPBVT3ZCR53G5GSE2Z4NY3WKUBSOVGVUNEI22TZ6HAPLG6463JZ3AM) · wasm `a1d4d946…e01c` · `greeting()` returns `Pwned` |
+| Attest tx (Verified, honest `hello`) | [`62f99bdf…e454`](https://stellar.expert/explorer/testnet/tx/62f99bdfabd8b11b78cf57b76098d8bd63289860c8fe46d05be61d3cb0f3e454) |
+| Attest tx (Mismatch, tampered `hello`) | [`d7f12527…2ed7`](https://stellar.expert/explorer/testnet/tx/d7f1252764efb1f8f1fb04f4768394522fdafb2ba5255bbace26c3bb6af72ed7) |
+
+### Tampered-contract demo
+Both `hello` contracts carry the **same SEP-58 metadata** and claim the same source
+(`source_sha256 addf1e82…1803`), but the tampered one was built from a copy with one line
+changed (`"Hello"` → `"Pwned"`).
+
+Anyone can check the deployed pair. Recreate the claimed source archive from git; it hashes to
+`addf1e82…1803`:
+```bash
+git -c tar.tar.gz.command="gzip -cn" archive --format=tar.gz \
+  --prefix=stellar-50329540bae8/ -o hello-src.tar.gz 50329540bae8
+npm --prefix cli run provenance -- verify CBF4GGW7NA24E2WAABOFIN2DWELL7DBUITYBTP52MXLCMAFBWKFHCWH2 --source ../hello-src.tar.gz   # VERIFIED
+npm --prefix cli run provenance -- verify CCMPBVT3ZCR53G5GSE2Z4NY3WKUBSOVGVUNEI22TZ6HAPLG6463JZ3AM --source ../hello-src.tar.gz   # MISMATCH, exit 2
+```
+To make a fresh pair yourself, run `node scripts/tampered-demo.ts` (it builds both wasms and
+prints the deploy and verify steps).
+
+Metadata alone can't tell them apart; only a rebuild can.
 
 ---
 

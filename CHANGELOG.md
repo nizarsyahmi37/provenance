@@ -32,6 +32,7 @@ uses [Semantic Versioning](https://semver.org/).
 - **CLI:** `build` rejects multi-arch image digests (SEP-58 needs a single-arch image).
 - **Docs:** reproducibility results: identical hashes from two builds, and tampered wasm detected.
 - **Scripts:** `scripts/tampered-demo.ts` builds an honest and a tampered `hello` that claim the same source.
+- **Testnet:** registry deployed and verified against its own source; honest `hello` attested Verified, tampered `hello` attested Mismatch.
 
 ### Fixed
 

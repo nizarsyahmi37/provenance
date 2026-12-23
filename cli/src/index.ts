@@ -102,6 +102,8 @@ async function main() {
         `result:    ${r.status.toUpperCase()}`,
       ];
       let attestation: unknown;
+      // Show the verdict first, so a failed attest doesn't hide a 10-minute rebuild's result.
+      if (values.attest && !values.json) console.error(human.join('\n'));
       if (values.attest) {
         if (r.status === 'notApplicable' || !r.recipe) throw new Error('nothing to attest: no SEP-58 recipe');
         attestation = await attest(cfg, r.wasmHash, {
@@ -109,7 +111,7 @@ async function main() {
           sourceSha256: r.recipe.sourceSha256,
           sourceUri: r.recipe.sourceUri ?? '',
           bldimg: r.recipe.bldimg,
-          evidenceUri: values['evidence-uri']!,
+          evidenceUri: values['evidence-uri'] ?? '',
         });
         human.push(`attested:  ${JSON.stringify(attestation)}`);
       }

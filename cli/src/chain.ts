@@ -67,7 +67,26 @@ export async function listAttestations(cfg: Config, wasmHash: string): Promise<A
   return ((tx.result as unknown[]) ?? []).map(fromChain);
 }
 
-export async function attest(cfg: Config, wasmHash: string, e: Evidence): Promise<{ verifier: string; txHash?: string }> {
+// Right after a long Docker rebuild the first RPC calls sometimes fail with "fetch failed"
+// (seen on macOS with Docker Desktop). Retry network-level failures with backoff, about 30s
+// in total; re-attesting is safe because a verifier's attestation for a hash is replaced.
+async function withRetry<T>(fn: () => Promise<T>, tries = 5): Promise<T> {
+  for (let i = 1; ; i++) {
+    try {
+      return await fn();
+    } catch (err) {
+      if (i >= tries || (err as Error)?.message !== 'fetch failed') throw err;
+      console.error(`network error (${(err as Error & { cause?: Error }).cause?.message ?? 'fetch failed'}), retry ${i}/${tries - 1}`);
+      await new Promise((r) => setTimeout(r, 2000 * 2 ** (i - 1)));
+    }
+  }
+}
+
+export function attest(cfg: Config, wasmHash: string, e: Evidence): Promise<{ verifier: string; txHash?: string }> {
+  return withRetry(() => attestOnce(cfg, wasmHash, e));
+}
+
+async function attestOnce(cfg: Config, wasmHash: string, e: Evidence): Promise<{ verifier: string; txHash?: string }> {
   const c = await client(cfg, true);
   const verifier = Keypair.fromSecret(cfg.secret!).publicKey();
   const tx = await c.attest({

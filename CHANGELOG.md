@@ -35,3 +35,4 @@ uses [Semantic Versioning](https://semver.org/).
 ### Fixed
 
 - **README:** image pinning steps now give the single-arch linux/amd64 digest instead of the multi-arch index.
+- **CLI:** `verify --attest` retries network errors with backoff, prints the verdict first and no longer needs `--evidence-uri`.

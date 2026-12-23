@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Provenance: verify Soroban contracts against their source</title>
+<style>
+  :root { --bg:#0b0d12; --card:#141822; --line:#262c3a; --text:#e7eaf0; --dim:#9aa3b5; --ok:#4caf50; --bad:#ef5350; --warn:#d4a017; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.5 ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif; background:var(--bg); color:var(--text); }
+  main { max-width: 820px; margin: 0 auto; padding: 48px 20px; }
+  h1 { font-size: 28px; margin: 0 0 4px; }
+  p.lead { color: var(--dim); margin: 0 0 28px; }
+  form { display:flex; gap:8px; }
+  input { flex:1; padding:12px 14px; border-radius:8px; border:1px solid var(--line); background:var(--card); color:var(--text); font:14px ui-monospace,Menlo,monospace; }
+  button { padding:12px 18px; border-radius:8px; border:0; background:#3d63dd; color:#fff; font-weight:600; cursor:pointer; }
+  .card { margin-top:24px; padding:20px; border:1px solid var(--line); border-radius:12px; background:var(--card); }
+  .state { font-size:20px; font-weight:700; }
+  .verified{color:var(--ok)} .mismatch{color:var(--bad)} .unvetted{color:var(--warn)} .unverified{color:var(--dim)}
+  dl { display:grid; grid-template-columns: 140px 1fr; gap:6px 12px; margin:16px 0 0; }
+  dt { color:var(--dim); } dd { margin:0; font:13px ui-monospace,Menlo,monospace; word-break:break-all; }
+  table { width:100%; border-collapse:collapse; margin-top:12px; font-size:13px; }
+  th, td { text-align:left; padding:6px 4px; border-bottom:1px solid var(--line); }
+  code.snippet { display:block; margin-top:8px; padding:10px; background:#0f121a; border-radius:6px; font-size:12px; word-break:break-all; }
+  .err { color: var(--bad); }
+  footer { margin-top:40px; color:var(--dim); font-size:13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Provenance</h1>
+  <p class="lead">Check whether a deployed Soroban contract was built from the source it claims. Verifications are SEP-58 reproducible rebuilds, attested on-chain by independent verifiers.</p>
+  <form id="f">
+    <input id="cid" placeholder="Contract ID (C…)" autocomplete="off" spellcheck="false" required>
+    <button>Check</button>
+  </form>
+  <div id="out"></div>
+  <footer>A verified build proves the bytes came from the stated source. It doesn't prove the code is safe.</footer>
+</main>
+<script>
+const out = document.getElementById('out');
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
+async function check(id) {
+  out.innerHTML = '<div class="card">Checking…</div>';
+  history.replaceState(null, '', '?c=' + encodeURIComponent(id));
+  try {
+    const r = await fetch('/api/status/' + encodeURIComponent(id));
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || r.statusText);
+    const s = d.summary;
+    const meta = Object.fromEntries(d.meta.map((m) => [m.key, m.val]));
+    const badge = location.origin + '/badge/' + d.contractId + '.svg';
+    out.innerHTML = `<div class="card">
+      <div class="state ${s.state}">${esc(s.state.toUpperCase())}</div>
+      <div>${s.verified} verified · ${s.mismatched} mismatch · trust policy: ${s.trustedCount ? s.trustedCount + ' trusted, threshold ' + s.threshold : 'any verifier (unvetted)'}</div>
+      <dl>
+        <dt>Contract</dt><dd>${esc(d.contractId)} (${esc(d.network)})</dd>
+        <dt>WASM sha256</dt><dd>${esc(d.wasmHash)}</dd>
+        <dt>Build image</dt><dd>${esc(meta.bldimg || '— (no SEP-58 metadata)')}</dd>
+        <dt>Source sha256</dt><dd>${esc(meta.source_sha256 || '—')}</dd>
+        <dt>Source URI</dt><dd>${meta.source_uri ? `<a href="${esc(meta.source_uri)}">${esc(meta.source_uri)}</a>` : '—'}</dd>
+      </dl>
+      ${d.attestations.length ? `<table><tr><th>Verdict</th><th>Verifier</th><th>Ledger</th></tr>${d.attestations.map((a) =>
+        `<tr><td class="${a.evidence.verdict.toLowerCase()}">${esc(a.evidence.verdict)}</td><td>${esc(a.verifier)}</td><td>${a.ledger}</td></tr>`).join('')}</table>` : '<p>No attestations yet.</p>'}
+      <p><img src="${esc(badge)}" alt="badge"></p>
+      <code class="snippet">[![provenance](${esc(badge)})](${esc(location.origin + '/?c=' + d.contractId)})</code>
+    </div>`;
+  } catch (e) {
+    out.innerHTML = `<div class="card err">${esc(e.message)}</div>`;
+  }
+}
+document.getElementById('f').addEventListener('submit', (e) => { e.preventDefault(); check(document.getElementById('cid').value.trim()); });
+const q = new URLSearchParams(location.search).get('c');
+if (q) { document.getElementById('cid').value = q; check(q); }
+</script>
+</body>
+</html>

@@ -36,3 +36,4 @@ uses [Semantic Versioning](https://semver.org/).
 
 - **README:** image pinning steps now give the single-arch linux/amd64 digest instead of the multi-arch index.
 - **CLI:** `verify --attest` retries network errors with backoff, prints the verdict first and no longer needs `--evidence-uri`.
+- **CLI:** `.env` is also read from the repo root, so `npm --prefix cli` commands find it.

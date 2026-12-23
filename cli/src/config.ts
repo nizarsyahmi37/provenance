@@ -1,10 +1,15 @@
+import { fileURLToPath } from 'node:url';
 import { Networks } from '@stellar/stellar-sdk';
 import { DEFAULT_IMAGE_ALLOW } from './sep58.ts';
 
-try {
-  process.loadEnvFile();
-} catch {
-  // no .env file: fine
+// .env in the current directory, else in the repo root (npm --prefix cli runs from cli/).
+for (const file of ['.env', fileURLToPath(new URL('../../.env', import.meta.url))]) {
+  try {
+    process.loadEnvFile(file);
+    break;
+  } catch {
+    // no .env here: try the next one
+  }
 }
 
 const NETWORKS: Record<string, { rpcUrl: string; passphrase: string }> = {

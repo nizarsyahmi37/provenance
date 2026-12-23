@@ -1,0 +1,11 @@
+# Upload only what the site needs. Everything else (including .env with the
+# testnet secret, build output and caches) stays local.
+/*
+!/api
+!/cli
+/cli/*
+!/cli/src
+!/web
+!/package.json
+!/package-lock.json
+!/vercel.json

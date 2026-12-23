@@ -1,0 +1,10 @@
+{
+  "name": "provenance-site",
+  "private": true,
+  "description": "Vercel deployment of the Provenance look-up page, status API and badges",
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "dependencies": {
+    "@stellar/stellar-sdk": "17.4.0"
+  }
+}

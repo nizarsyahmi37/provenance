@@ -1,0 +1,31 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "",
+  "installCommand": "npm install --omit=dev",
+  "functions": {
+    "api/**/*.ts": {
+      "includeFiles": "cli/src/**"
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/badge/:id.svg",
+      "destination": "/api/badge/:id"
+    },
+    {
+      "source": "/",
+      "destination": "/web/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/",
+      "headers": [
+        {
+          "key": "cache-control",
+          "value": "no-cache"
+        }
+      ]
+    }
+  ]
+}

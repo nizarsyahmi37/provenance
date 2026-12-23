@@ -32,6 +32,7 @@ async function compute(cfg: Config, contractId: string) {
     network: cfg.network,
     wasmHash,
     summary: summarize(attestations, cfg.trusted, cfg.threshold),
+    trusted: cfg.trusted,
     attestations,
     meta: readContractMeta(wasm),
   };
@@ -60,7 +61,7 @@ export function serve(cfg: Config) {
         }
         return send(200, 'image/svg+xml', badgeSvg(state), { 'cache-control': 'max-age=60' });
       }
-      if (url.pathname === '/') return send(200, 'text/html; charset=utf-8', page);
+      if (url.pathname === '/') return send(200, 'text/html; charset=utf-8', page, { 'cache-control': 'no-cache' });
       send(404, 'application/json', JSON.stringify({ error: 'not found' }));
     } catch (e) {
       send(502, 'application/json', JSON.stringify({ error: (e as Error).message }));

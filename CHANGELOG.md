@@ -33,6 +33,7 @@ uses [Semantic Versioning](https://semver.org/).
 - **Docs:** reproducibility results: identical hashes from two builds, and tampered wasm detected.
 - **Scripts:** `scripts/tampered-demo.ts` builds an honest and a tampered `hello` that claim the same source.
 - **Testnet:** registry deployed and verified against its own source; honest `hello` attested Verified, tampered `hello` attested Mismatch.
+- **Web:** redesigned look-up page with an animated verdict stamp, sample contracts and a mobile layout; the status API now returns the trusted verifier list.
 
 ### Fixed
 

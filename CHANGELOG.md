@@ -36,6 +36,10 @@ uses [Semantic Versioning](https://semver.org/).
 - **Web:** redesigned look-up page with an animated verdict stamp, sample contracts and a mobile layout; the status API now returns the trusted verifier list.
 - **Vercel:** functions for the status API and badges, rewrites for the page and badge URLs, and a `.vercelignore` that keeps `.env` local.
 
+### Changed
+
+- **Registry:** redeployed to testnet as `CAPVMXDV…6IPJ` from commit `17f9070`. Its `source_uri` points to the `registry-v1` GitHub release, so `verify` needs no `--source`. Both `hello` verdicts were attested again on it.
+
 ### Fixed
 
 - **README:** image pinning steps now give the single-arch linux/amd64 digest instead of the multi-arch index.

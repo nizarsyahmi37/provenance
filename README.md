@@ -93,7 +93,8 @@ Each build took 4 to 10 minutes under amd64 emulation.
 # build the registry itself verifiably (from a clean commit)
 npm --prefix cli run provenance -- build --image "$PROVENANCE_IMAGE" \
   --package attestation-registry --out ../dist \
-  --source-uri https://github.com/<you>/provenance/releases/download/v0.1.0/<archive>.tar.gz
+  --source-uri https://github.com/<you>/provenance/releases/download/<tag>/<repo-dir>-<commit12>.tar.gz
+# then upload dist/<repo-dir>-<commit12>.tar.gz to that release tag before anyone verifies
 
 scripts/deploy-testnet.sh dist/attestation_registry.wasm   # prints .env lines
 
@@ -121,23 +122,34 @@ Live look-up page: **https://provenance-pi-one.vercel.app** (try the honest and 
 
 | What | Value |
 |---|---|
-| AttestationRegistry | [`CAHD4HIB7G5ETS2KCECCPQTRD5446KCCICL7LQNLG7IOXF6IPFV7TBS5`](https://stellar.expert/explorer/testnet/contract/CAHD4HIB7G5ETS2KCECCPQTRD5446KCCICL7LQNLG7IOXF6IPFV7TBS5) |
-| WASM hash | `07351dfa430e0a8566a70adc0187a562aea639b1eecb7a7a752dab322db795f9` (built with `provenance build` from commit `5239f27`) |
-| Upload tx | [`7690e5b8…f17d`](https://stellar.expert/explorer/testnet/tx/7690e5b86901d56a909943497b7811ebb13be413be7353442eb3773d741ef17d) |
-| Deploy tx | [`5c238e60…efd6`](https://stellar.expert/explorer/testnet/tx/5c238e60d420e34ee60e6df910003954c0c9e53614caad9ed718bc59cc0befd6) |
-| Attest tx (Verified, registry dogfood) | [`b236aab5…e278`](https://stellar.expert/explorer/testnet/tx/b236aab54c93c34e64a217817f8a9e1e4e355cbcfe6000c6d67ebe797867e278) by verifier `GDMPWWPQ…QIXH` |
+| AttestationRegistry | [`CAPVMXDVDZEFDB47CF4FMRKUVYF4CQIZOLJXC5B5Y6EZKZYJ5EEJ6IPJ`](https://stellar.expert/explorer/testnet/contract/CAPVMXDVDZEFDB47CF4FMRKUVYF4CQIZOLJXC5B5Y6EZKZYJ5EEJ6IPJ) |
+| WASM hash | `5b1c89792ee0410344619ba9ca7ca90ce8b4a9a045c18ecbb74dd6f20cef0775` (built with `provenance build` from commit `17f9070`) |
+| Source (`source_uri`) | [`stellar-17f9070dd00b.tar.gz`](https://github.com/nizarsyahmi37/provenance/releases/download/registry-v1/stellar-17f9070dd00b.tar.gz) on the [`registry-v1` release](https://github.com/nizarsyahmi37/provenance/releases/tag/registry-v1) · sha256 `0706d1dd…b4b3` |
+| Upload tx | [`5b287666…aa57`](https://stellar.expert/explorer/testnet/tx/5b287666d1aac25290ecbf7600f6b60e481ea6ddfa0da8d5cdec462776c9aa57) |
+| Deploy tx | [`b35b8212…5015`](https://stellar.expert/explorer/testnet/tx/b35b82120ca63ce939811c65c564054ee26087a20e01275b45565d54bb2b5015) |
+| Attest tx (Verified, registry dogfood) | [`57637657…30e1`](https://stellar.expert/explorer/testnet/tx/57637657c9fd69cc66ac5b9fc551518db28354690b68754111de11905e1530e1) by verifier `GDMPWWPQ…QIXH` |
 | `hello` honest | [`CBF4GGW7…CWH2`](https://stellar.expert/explorer/testnet/contract/CBF4GGW7NA24E2WAABOFIN2DWELL7DBUITYBTP52MXLCMAFBWKFHCWH2) · wasm `7c3a6818…e001` · `greeting()` returns `Hello` |
 | `hello` tampered | [`CCMPBVT3…Z3AM`](https://stellar.expert/explorer/testnet/contract/CCMPBVT3ZCR53G5GSE2Z4NY3WKUBSOVGVUNEI22TZ6HAPLG6463JZ3AM) · wasm `a1d4d946…e01c` · `greeting()` returns `Pwned` |
-| Attest tx (Verified, honest `hello`) | [`62f99bdf…e454`](https://stellar.expert/explorer/testnet/tx/62f99bdfabd8b11b78cf57b76098d8bd63289860c8fe46d05be61d3cb0f3e454) |
-| Attest tx (Mismatch, tampered `hello`) | [`d7f12527…2ed7`](https://stellar.expert/explorer/testnet/tx/d7f1252764efb1f8f1fb04f4768394522fdafb2ba5255bbace26c3bb6af72ed7) |
+| Attest tx (Verified, honest `hello`) | [`e628e276…d332`](https://stellar.expert/explorer/testnet/tx/e628e27678efedeca0d6050cb9cf1808d0b01362097698f7fbfc79462e31d332) |
+| Attest tx (Mismatch, tampered `hello`) | [`aa0fde41…e1b1`](https://stellar.expert/explorer/testnet/tx/aa0fde41dc8b3d73f82650900f5d32a0387bff069b8ab4dc99bae0f14943e1b1) |
+
+Verify the registry yourself. Its metadata links to the source archive on GitHub, so no flags are
+needed (Docker required; the rebuild takes a few minutes):
+```bash
+npm --prefix cli run provenance -- verify CAPVMXDVDZEFDB47CF4FMRKUVYF4CQIZOLJXC5B5Y6EZKZYJ5EEJ6IPJ   # VERIFIED
+```
+
+The first registry (`CAHD4HIB…TBS5`, from commit `5239f27`) was built without a public
+`source_uri`. It still works but is superseded by the one above.
 
 ### Tampered-contract demo
 Both `hello` contracts carry the **same SEP-58 metadata** and claim the same source
 (`source_sha256 addf1e82…1803`), but the tampered one was built from a copy with one line
 changed (`"Hello"` → `"Pwned"`).
 
-Anyone can check the deployed pair. Recreate the claimed source archive from git; it hashes to
-`addf1e82…1803`:
+Anyone can check the deployed pair. Download the claimed source archive from the
+[`registry-v1` release](https://github.com/nizarsyahmi37/provenance/releases/download/registry-v1/hello-src-50329540bae8.tar.gz),
+or recreate it from git. Either way it hashes to `addf1e82…1803`:
 ```bash
 git -c tar.tar.gz.command="gzip -cn" archive --format=tar.gz \
   --prefix=stellar-50329540bae8/ -o hello-src.tar.gz 50329540bae8

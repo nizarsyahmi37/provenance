@@ -41,6 +41,7 @@ uses [Semantic Versioning](https://semver.org/).
 - **Registry:** redeployed to testnet as `CAPVMXDV…6IPJ` from commit `17f9070`. Its `source_uri` points to the `registry-v1` GitHub release, so `verify` needs no `--source`. Both `hello` verdicts were attested again on it.
 - **Web:** the "registry itself" sample opens the new registry.
 - **Config:** `.env.example` points at the live testnet registry, demo verifier and build image, so a fresh clone works after `cp .env.example .env`.
+- **README:** setup copies `.env` to the repo root, matching where the CLI looks.
 
 ### Fixed
 

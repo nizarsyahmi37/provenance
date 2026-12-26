@@ -56,7 +56,8 @@ cargo test
 cd cli && npm ci && npm test && cd ..
 
 # 2. Configure
-cp .env.example cli/.env          # fill in after deploying (step 4)
+cp .env.example .env              # already points at the live testnet registry
+                                  # add PROVENANCE_SECRET only to attest (step 4)
 
 # 3. Inspect any contract's SEP-58 metadata (works without a registry)
 npm --prefix cli run provenance -- inspect <CONTRACT_ID>

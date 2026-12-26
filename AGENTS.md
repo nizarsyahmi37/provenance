@@ -12,7 +12,7 @@ cargo test
 # demo (testnet): inspect a contract's SEP-58 metadata
 npm --prefix cli run provenance -- inspect <CONTRACT_ID>
 
-# demo (testnet, registry deployed, .env filled): verdict + attestations
+# demo (testnet; `cp .env.example .env` is enough): verdict + attestations
 npm --prefix cli run provenance -- status <CONTRACT_ID>
 npm --prefix cli run serve   # http://localhost:8787/?c=<CONTRACT_ID>
 ```

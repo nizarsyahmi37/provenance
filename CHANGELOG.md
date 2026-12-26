@@ -39,6 +39,7 @@ uses [Semantic Versioning](https://semver.org/).
 ### Changed
 
 - **Registry:** redeployed to testnet as `CAPVMXDV…6IPJ` from commit `17f9070`. Its `source_uri` points to the `registry-v1` GitHub release, so `verify` needs no `--source`. Both `hello` verdicts were attested again on it.
+- **Web:** the "registry itself" sample opens the new registry.
 
 ### Fixed
 
